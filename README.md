@@ -4,8 +4,8 @@
 
 ## 모델 구조
  
+<img width="3200" height="1300" alt="architecture" src="https://github.com/user-attachments/assets/279292fc-752a-431f-8bd8-4272b90e9b67" />
 
- 
 - **Visual stream:** 입술 영상 프레임 → 3D Conv → MS-TCN → ShuffleNet
 - **Audio stream:** 음성 → FSN(FullSubNet, 노이즈 제거) → Transformer Encoder
 - 두 스트림을 Bi-LSTM으로 결합하고, CTC loss와 Transformer Decoder의 Attention loss로 자모 단위 학습
