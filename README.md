@@ -1,5 +1,15 @@
 # VP Model 설명
+
+> 🥈 **최종 2위**, 2021 NIA AI 데이터 구축 해커톤 — 립리딩 음성인식 데이터 과제 부문 (주관: NIA & 마인즈랩, 2021.12)
+
+## 모델 구조
  
+
+ 
+- **Visual stream:** 입술 영상 프레임 → 3D Conv → MS-TCN → ShuffleNet
+- **Audio stream:** 음성 → FSN(FullSubNet, 노이즈 제거) → Transformer Encoder
+- 두 스트림을 Bi-LSTM으로 결합하고, CTC loss와 Transformer Decoder의 Attention loss로 자모 단위 학습
+
 ## 환경 설정
  
 Python 3.8.12, PyTorch 1.9.0 (CUDA 11.1) 기준
