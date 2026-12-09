@@ -62,17 +62,16 @@ Final_Test
  
 ## 진행 절차 설명
  
+> 모든 경로는 레포지토리 루트(`Final_Test/`) 기준 상대 경로이며, 각 스크립트 안의 경로 변수를 환경에 맞게 수정하여 사용
+ 
 ### 1. Train 음성 데이터 전처리
  
 **1-1. 음성 데이터에 노이즈 합성 (`Noise.py`)**
  
 ```python
-# song_list   : 원본 Audio 경로
-# noise_list  : 원본 Noise 경로
-# output_path : 새롭게 생성할 Audio + Noise 파일 폴더 경로
-song_list   = '/home/ubuntu/nia/Final_Test/data/Train/Train/Audio'
-noise_list  = '/home/ubuntu/nia/Final_Test/data/Noise/'
-output_path = '/home/ubuntu/nia/Final_Test/data/Noisy'
+song_list   = './data/Train/Train/Audio'  # 원본 Audio 경로
+noise_list  = './data/Noise/'             # 원본 Noise 경로
+output_path = './data/Noisy'              # Audio + Noise 합성 파일 저장 경로
 ```
  
 **1-2. 시드 고정 후 노이즈 제거 모델로 wav 추출 (`fsn.py`)**
@@ -80,12 +79,9 @@ output_path = '/home/ubuntu/nia/Final_Test/data/Noisy'
 > ⚠️ 학습 시에는 `fsn.py`의 주석을 **반드시 해제** (주석은 추론 시에만 필요)
  
 ```python
-# checkpoint_path  : FullSubNet Pretrained Weights 경로
-# output_dir       : 딥러닝 모델을 사용하여 wav에 존재하는 Noise 제거
-# dataset_dir_list : 1-1에서 생성한 Noisy 파일 경로
-checkpoint_path  = '/home/ubuntu/nia/Final_Test/model/pretrained_weights/fullsubnet_best_model_58epochs.tar'
-output_dir       = '/home/ubuntu/nia/Final_Test/data/Noisy_wav'
-dataset_dir_list = ["/home/ubuntu/nia/Final_Test/data/Noisy"]
+checkpoint_path  = './model/pretrained_weights/fullsubnet_best_model_58epochs.tar'  # FullSubNet Pretrained Weights 경로
+output_dir       = './data/Noisy_wav'  # 노이즈 제거된 wav 저장 경로
+dataset_dir_list = ['./data/Noisy']    # 1-1에서 생성한 Noisy 파일 경로
 ```
  
 ### 2. Train 영상 데이터 전처리
@@ -93,11 +89,9 @@ dataset_dir_list = ["/home/ubuntu/nia/Final_Test/data/Noisy"]
 **2-1. 30프레임 mp4를 25프레임으로 변환 (`fps_changer.py`)**
  
 ```python
-# data_folder : 원본 Video 경로
-# fps_folder  : 25 프레임으로 변경(전처리)한 파일 경로
 fps_changer = FpsChanger(
-    data_folder="/home/ubuntu/nia/Final_Test/data/Train/Train/Video",
-    fps_folder="/home/ubuntu/nia/Final_Test/data/Train/Train/Video25",
+    data_folder='./data/Train/Train/Video',    # 원본 Video 경로
+    fps_folder='./data/Train/Train/Video25',   # 25프레임 변환 파일 저장 경로
     target_fps=25,
 )
 ```
@@ -113,15 +107,12 @@ fps_changer = FpsChanger(
 > ⚠️ 실행 전 `data` 폴더 안에 `grapheme_labels`, `id_labels` 폴더 생성 필요
  
 ```python
-# data 안에 label 폴더가 있으면 data 폴더 경로 입력
-jamo('/home/ubuntu/nia/Final_Test/data', label)
+jamo('./data', label)  # data 안에 label 폴더가 있으면 data 폴더 경로 입력
  
-# audio_paths     : Noisy_wav 폴더 경로
-# video_paths     : Video_npy 폴더 경로
-# grapheme_labels : 자모 처리가 끝난 폴더 경로
-audio_paths = sorted(glob.glob('/home/ubuntu/nia/Final_Test/data/Noisy_wav/*_sr.wav'), key=lambda x: x.split('_')[-2])
-video_paths = sorted(glob.glob('/home/ubuntu/nia/Final_Test/data/Video_npy/*.npy'), key=lambda x: x.split('_')[-1])
-label_paths = sorted(glob.glob('/home/ubuntu/nia/Final_Test/data/grapheme_labels/*.txt'), key=lambda x: x.split('_')[-1])
+# Noisy_wav / Video_npy / grapheme_labels(자모 처리 완료) 폴더 경로
+audio_paths = sorted(glob.glob('./data/Noisy_wav/*_sr.wav'), key=lambda x: x.split('_')[-2])
+video_paths = sorted(glob.glob('./data/Video_npy/*.npy'), key=lambda x: x.split('_')[-1])
+label_paths = sorted(glob.glob('./data/grapheme_labels/*.txt'), key=lambda x: x.split('_')[-1])
 ```
  
 ### 4. 학습
@@ -146,18 +137,12 @@ accelerate launch main_mg.py
 `Inference.py`로 추론 실행 (Test 폴더 하위 경로는 자동 생성)
  
 ```python
-# video_path          : 비디오 원본 폴더
-# video25_path        : 비디오 프레임 전처리 후 폴더
-# video_npy_path      : 비디오 넘파이 파일 폴더
-# audio_path          : 오디오 원본 폴더
-# fsn_checkpoint_path : FSN Pretrained Weights 저장 경로
-# output_dir          : FSN 통과 후 경로
-video_path          = "/home/ubuntu/nia/Final_Test/data/Test/Video"
-video25_path        = "/home/ubuntu/nia/Final_Test/data/Test/Video_fps"
-video_npy_path      = "/home/ubuntu/nia/Final_Test/data/Test/Video_npy"
-audio_path          = "/home/ubuntu/nia/Final_Test/data/Test/Audio"
-fsn_checkpoint_path = '/home/ubuntu/nia/Final_Test/model/pretrained_weights/fullsubnet_best_model_58epochs.tar'
-output_dir          = '/home/ubuntu/nia/Final_Test/data/Test/Denoise_wav'
+video_path          = './data/Test/Video'       # 비디오 원본 폴더
+video25_path        = './data/Test/Video_fps'   # 프레임 전처리 후 폴더
+video_npy_path      = './data/Test/Video_npy'   # 비디오 넘파이 파일 폴더
+audio_path          = './data/Test/Audio'       # 오디오 원본 폴더
+fsn_checkpoint_path = './model/pretrained_weights/fullsubnet_best_model_58epochs.tar'  # FSN Pretrained Weights 경로
+output_dir          = './data/Test/Denoise_wav' # FSN 통과 후 저장 경로
 ```
  
 ```bash
@@ -167,4 +152,3 @@ python Inference.py
 ## Pretrained Weights
  
 노이즈 제거 모델은 공개된 [FullSubNet](https://github.com/haoxiangsnr/FullSubNet) 사전학습 가중치(`fullsubnet_best_model_58epochs.tar`) 사용
- 
